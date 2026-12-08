@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 8: warm-up hook and pre-check | Career Ready Foundations</title>
+<style>
+:root{
+  --bg:#F4F6F9; --card:#FFFFFF; --ink:#1B2433; --muted:#454F5E; --line:#BCC6D3;
+  --blue:#0064B1; --blue-d:#004A85; --orange:#F58025; --tint:#E6F0F9;
+  --ok:#14672C; --ok-bg:#E7F5EB; --bad:#9B1C1C; --bad-bg:#FDECEC;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px 12px;z-index:5}
+.skip:focus{left:8px;top:8px;outline:3px solid var(--blue)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--orange);
+  border-radius:14px;padding:24px 26px;box-shadow:0 1px 3px rgba(20,30,50,.08)}
+.top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:14px}
+.brand{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);width:100%}
+.mod{font-weight:600;color:var(--blue-d);font-size:1rem;line-height:1.4;margin:0}
+.chip{background:#FFF1E6;border:1px solid #E9A56F;color:#5E2C00;border-radius:999px;
+  padding:2px 12px;font-size:.85rem;font-weight:600}
+h1{font-size:1.65rem;line-height:1.25;margin:.2em 0 .6em}
+h2{font-size:1.3rem;line-height:1.3;margin:.2em 0 .7em}
+h3{font-size:1.05rem;margin:0 0 .3em}
+p{margin:.6em 0}
+[data-focus]:focus{outline:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+fieldset{border:0;margin:14px 0 0;padding:0;min-width:0}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;margin:10px 0;
+  border:2px solid #7D899B;border-radius:12px;background:#fff;cursor:pointer}
+.opt:hover{border-color:var(--blue)}
+.opt:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.opt.sel{border-color:var(--blue);background:var(--tint)}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.locked{cursor:default}
+.badge{display:inline-block;font-size:.82rem;font-weight:700;border-radius:6px;padding:1px 8px;margin-left:8px;white-space:nowrap}
+.badge.ok{background:var(--ok);color:#fff}
+.badge.bad{background:var(--bad);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{font:inherit;font-weight:600;min-height:46px;padding:10px 24px;border-radius:10px;
+  border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+.btn:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn.secondary{background:#fff;color:var(--blue-d)}
+.btn.secondary:hover{background:var(--tint)}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0}
+.callout{border-left:6px solid var(--blue);background:var(--tint);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0}
+.callout.math{border-left-color:var(--orange);background:#FFF6EE}
+.prog{margin:0 0 6px;font-weight:600;color:var(--muted)}
+.bar{height:8px;background:#DDE3EB;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar>span{display:block;height:100%;background:var(--blue)}
+@media (prefers-reduced-motion:no-preference){.bar>span{transition:width .25s}}
+.note{font-size:.95rem;color:var(--muted);background:#F1F4F8;border-radius:10px;padding:10px 14px;margin:0 0 14px}
+.fb{margin-top:14px;border-radius:12px;padding:0}
+.fb .box{padding:12px 16px;border-radius:12px;border:2px solid}
+.fb .box.ok{border-color:var(--ok);background:var(--ok-bg)}
+.fb .box.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb .src{font-size:.88rem;color:var(--muted);margin-top:6px}
+.clock{font-size:3.2rem;font-weight:700;text-align:center;margin:10px 0;color:var(--blue-d);font-variant-numeric:tabular-nums}
+.score{font-size:2rem;font-weight:700;margin:.1em 0}
+.banner{border-radius:12px;padding:12px 16px;border:2px solid;margin:12px 0;font-weight:600}
+.banner.ok{border-color:var(--ok);background:var(--ok-bg)}
+.banner.bad{border-color:var(--bad);background:var(--bad-bg)}
+.banner.neutral{border-color:var(--blue);background:var(--tint)}
+ol.res{padding-left:1.4em;margin:12px 0}
+ol.res li{margin:0 0 14px;padding-left:4px}
+.res .st{font-weight:700}
+.res .st.ok{color:var(--ok)} .res .st.bad{color:var(--bad)} .res .st.look{color:var(--blue-d)}
+.res .ans{margin:4px 0 0}
+footer{max-width:760px;margin:10px auto 0;padding:0 18px 18px;font-size:.85rem;color:var(--muted)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:520px){.card{padding:16px}.btns{flex-direction:column}.btn{width:100%}h1{font-size:1.4rem}}
+@media (forced-colors:active){.opt.sel,.opt.correct,.opt.wrong{outline:3px solid Highlight}.btn{border:2px solid ButtonText}}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+<main id="app" class="wrap"><noscript><div class="card"><p>This activity needs JavaScript. Please enable it or open this page in a current browser.</p></div></noscript></main>
+<footer>Career Ready Foundations &middot; Module 8 &middot; Your answers stay in your browser. They are not recorded or sent to Canvas.</footer>
+<script type="application/json" id="data">{
+ "module": 8,
+ "moduleTitle": "Ready for Day 1",
+ "passPct": 70,
+ "page": "start",
+ "hook": {
+  "tag": "Myth or fact?",
+  "title": "Asking lots of questions in your first weeks makes you look unprepared.",
+  "intro": [
+   "Many new hires worry about this. Think about your first day at a new job."
+  ],
+  "question": "Is this a myth or a fact?",
+  "options": [
+   {
+    "label": "Fact. It's better to figure things out on my own.",
+    "response": "It's a common worry, but it is a myth. Thoughtful questions show you are engaged and eager to learn."
+   },
+   {
+    "label": "Myth. Good questions show I'm engaged.",
+    "response": "Right, with one caveat: take notes so you don't ask the same question twice, and don't pretend to understand something when you don't."
+   },
+   {
+    "label": "It depends on the questions.",
+    "response": "Partly right. Thoughtful questions show engagement. Asking the same thing repeatedly, or pretending to understand, is what causes problems."
+   }
+  ],
+  "takeaway": "Success in a new role starts with curiosity, humility and professionalism. In this module you'll plan your first 90 days and learn how to build relationships, seek feedback and handle the unexpected."
+ },
+ "quiz": {
+  "mode": "pre",
+  "questions": [
+   {
+    "q": "In the 30-60-90 day framework, what is the focus of the first 30 days?",
+    "a": "Learn, listen and observe",
+    "d": [
+     "Own your role and demonstrate measurable impact",
+     "Propose major changes to improve how the team works",
+     "Take on stretch projects with little supervision"
+    ],
+    "hint": "the 30-60-90 day framework"
+   },
+   {
+    "q": "Which onboarding form proves you are legally authorized to work in the U.S.?",
+    "a": "Form I-9",
+    "d": [
+     "Form W-4",
+     "A confidentiality agreement",
+     "A direct deposit authorization"
+    ],
+    "hint": "typical onboarding paperwork"
+   },
+   {
+    "q": "How does the course distinguish a mentor from an advocate?",
+    "a": "A mentor guides and advises you; an advocate speaks up for you when you're not in the room.",
+    "d": [
+     "A mentor is always your direct manager, and an advocate is always one of your peers.",
+     "A mentor reviews your pay, and an advocate reviews your work schedule and benefits.",
+     "They are two names for the same role, and most employees only ever need one of them."
+    ],
+    "hint": "mentors and advocates"
+   },
+   {
+    "q": "You realize you made an error in a report you already submitted. What does the course suggest?",
+    "a": "Acknowledge it right away, take responsibility, and propose a fix.",
+    "d": [
+     "Wait and see whether anyone notices the error before you say anything about it.",
+     "Quietly correct it without telling anyone.",
+     "Explain why the error was not really your fault."
+    ],
+    "hint": "what to do when you make a mistake"
+   },
+   {
+    "q": "Which is the best way to ask your manager for feedback?",
+    "a": "I'd love your feedback on the report I submitted. What did I do well, and where can I improve?",
+    "d": [
+     "Am I doing okay so far, or is there anything about my work that I should be worried about?",
+     "Let me know if I'm messing up, because I'd rather hear it from you than from someone else.",
+     "I assume I'm doing fine unless you tell me otherwise, so there is no need to schedule any time to talk."
+    ],
+    "hint": "how to ask for feedback"
+   }
+  ]
+ }
+}</script>
+<script>
+(function(){
+'use strict';
+var D = JSON.parse(document.getElementById('data').textContent);
+var app = document.getElementById('app');
+var uid = 0;
+
+function h(tag, props, kids){
+  var e = document.createElement(tag);
+  if (props) Object.keys(props).forEach(function(k){
+    var v = props[k];
+    if (v === false || v == null) return;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.slice(0,2) === 'on') e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else e.setAttribute(k, v);
+  });
+  (kids || []).forEach(function(c){
+    if (c == null) return;
+    e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  });
+  return e;
+}
+function shuffle(a){
+  var b = a.slice();
+  for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; }
+  return b;
+}
+function notifyHeight(){
+  try { parent.postMessage({subject:'lti.frameResize', height: document.documentElement.scrollHeight}, '*'); } catch(e){}
+}
+if (window.ResizeObserver) { try { new ResizeObserver(notifyHeight).observe(document.body); } catch(e){} }
+
+function show(card){
+  app.textContent = '';
+  app.appendChild(card);
+  var f = app.querySelector('[data-focus]');
+  if (f) { f.setAttribute('tabindex', '-1'); f.focus(); }
+  window.scrollTo(0, 0);
+  notifyHeight();
+}
+function head(stepLabel, asH1){
+  return h('div', {class:'top'}, [
+    h('div', {class:'brand', text:'Career Ready Foundations'}),
+    h(asH1 ? 'h1' : 'div', {class:'mod', text:'Module ' + D.module + ': ' + D.moduleTitle}),
+    h('span', {class:'chip', text:stepLabel})
+  ]);
+}
+function card(kids){ return h('section', {class:'card'}, kids); }
+
+/* ---------- radio group ---------- */
+function radios(name, labelledBy, options){
+  var fs = h('fieldset', {'aria-labelledby': labelledBy});
+  var inputs = [];
+  options.forEach(function(o, i){
+    var id = 'o' + (++uid);
+    var inp = h('input', {type:'radio', name:name, id:id, value:String(i)});
+    var lab = h('label', {class:'opt', for:id}, [inp, h('span', {class:'t'}, [o.label])]);
+    inp.addEventListener('change', function(){
+      inputs.forEach(function(x){ x.lab.classList.toggle('sel', x.inp.checked); });
+    });
+    inputs.push({inp:inp, lab:lab});
+    fs.appendChild(lab);
+  });
+  return {
+    el: fs, inputs: inputs,
+    value: function(){ for (var i = 0; i < inputs.length; i++) if (inputs[i].inp.checked) return i; return -1; },
+    set: function(i){ if (i != null && i > -1 && inputs[i]) { inputs[i].inp.checked = true; inputs[i].lab.classList.add('sel'); } },
+    lock: function(){ inputs.forEach(function(x){ x.inp.disabled = true; x.lab.classList.add('locked'); }); }
+  };
+}
+function error(msg){ return h('p', {class:'err', role:'alert', text:msg}); }
+
+/* ---------- hook ---------- */
+function renderHook(){
+  var H = D.hook;
+  var parts = [head('Warm-up: ' + H.tag), h('h1', {'data-focus':true, text:H.title})];
+  H.intro.forEach(function(t){ parts.push(h('p', {text:t})); });
+
+  var qWrap = h('div');
+  var qId = 'hq' + (++uid);
+  function buildQuestion(){
+    qWrap.textContent = '';
+    qWrap.appendChild(h('h2', {id:qId, text:H.question}));
+    var g = radios('hook', qId, H.options.map(function(o){ return {label:o.label}; }));
+    qWrap.appendChild(g.el);
+    var msg = h('div');
+    var go = h('button', {class:'btn', type:'button', text:'See what this means', onclick:function(){
+      var v = g.value();
+      msg.textContent = '';
+      if (v < 0) { msg.appendChild(error('Choose an option to continue.')); g.inputs[0].inp.focus(); return; }
+      renderHookResult(H.options[v]);
+    }});
+    qWrap.appendChild(msg);
+    qWrap.appendChild(h('div', {class:'btns'}, [go]));
+  }
+
+  if (H.timer) {
+    var clock = h('div', {class:'clock', role:'timer', 'aria-live':'off', text:'0:' + String(H.timer).padStart(2,'0')});
+    var status = h('p', {class:'vh', role:'status'});
+    var left = H.timer, iv = null, done = false;
+    var startBtn = h('button', {class:'btn', type:'button', text:H.timerLabel || 'Start timer'});
+    var stopBtn = h('button', {class:'btn secondary', type:'button', text:"I'm done", hidden:true});
+    function finish(msg){
+      if (done) return; done = true; clearInterval(iv);
+      status.textContent = msg;
+      startBtn.hidden = true; stopBtn.hidden = true;
+      buildQuestion();
+      timerBox.appendChild(qWrap);
+      var hd = qWrap.querySelector('h2'); hd.setAttribute('tabindex','-1'); hd.focus();
+      notifyHeight();
+    }
+    startBtn.addEventListener('click', function(){
+      startBtn.hidden = true; stopBtn.hidden = false;
+      status.textContent = 'Timer started. ' + H.timer + ' seconds.';
+      stopBtn.focus();
+      iv = setInterval(function(){
+        left -= 1;
+        clock.textContent = '0:' + String(Math.max(left,0)).padStart(2,'0');
+        if (left <= 0) finish("Time is up.");
+      }, 1000);
+    });
+    stopBtn.addEventListener('click', function(){ finish('Timer stopped.'); });
+    var timerBox = h('div', null, [clock, status, h('div', {class:'btns'}, [startBtn, stopBtn])]);
+    parts.push(timerBox);
+  } else {
+    buildQuestion();
+    parts.push(qWrap);
+  }
+  show(card(parts));
+}
+function renderHookResult(opt){
+  var H = D.hook;
+  var kids = [head('Warm-up: ' + H.tag),
+    h('h1', {'data-focus':true, text:"Here's what this means"}),
+    h('p', null, [h('strong', {text:'You chose: '}), opt.label]),
+    h('p', {text:opt.response})];
+  if (H.math) kids.push(h('div', {class:'callout math'}, [h('h3', {text:'The math'}), h('p', {text:H.math})]));
+  kids.push(h('div', {class:'callout'}, [h('h3', {text:'Why this matters in Module ' + D.module}), h('p', {text:H.takeaway})]));
+  kids.push(h('div', {class:'btns'}, [h('button', {class:'btn', type:'button', text:'Continue to the pre-check', onclick:function(){ startQuiz(); }})]));
+  show(card(kids));
+}
+
+/* ---------- quiz engine ---------- */
+var Q = [], picks = [], idx = 0, MODE = D.quiz.mode;
+function prepare(){
+  Q = D.quiz.questions.map(function(q){
+    var opts = shuffle([{t:q.a, c:true}].concat(q.d.map(function(t){ return {t:t, c:false}; })));
+    return {q:q.q, opts:opts, hint:q.hint, why:q.why, src:q.src};
+  });
+  if (MODE === 'post') Q = shuffle(Q);
+  picks = Q.map(function(){ return -1; });
+  idx = 0;
+}
+function startQuiz(){ prepare(); renderQ(); }
+function stepLabel(){ return MODE === 'pre' ? 'Pre-check: not graded' : 'Cumulative check'; }
+
+function renderQ(){
+  var q = Q[idx], n = Q.length;
+  var kids = [head(stepLabel(), true)];
+  if (idx === 0 && MODE === 'pre') kids.push(h('p', {class:'note', text:'Five quick questions. Nothing here is graded. The pre-check just helps you notice what you already know and what to look for in this module. Guessing is fine.'}));
+  kids.push(h('p', {class:'prog', text:'Question ' + (idx + 1) + ' of ' + n}));
+  kids.push(h('div', {class:'bar', 'aria-hidden':'true'}, [h('span', {style:'width:' + (idx / n * 100) + '%'})]));
+  var qid = 'q' + (++uid);
+  kids.push(h('h2', {id:qid, 'data-focus':true, text:q.q}));
+  var g = radios('q' + idx, qid, q.opts.map(function(o){ return {label:o.t}; }));
+  g.set(picks[idx]);
+  kids.push(g.el);
+  var msg = h('div');
+  var fb = h('div', {class:'fb', role:'status'});
+  kids.push(msg); kids.push(fb);
+  var answered = false;
+  var last = idx === n - 1;
+  var btns = h('div', {class:'btns'});
+  var main = h('button', {class:'btn', type:'button'});
+  main.textContent = MODE === 'pre' ? (last ? 'See my results' : 'Next question') : 'Check answer';
+
+  function goNext(){ if (last) renderResults(); else { idx++; renderQ(); } }
+  main.addEventListener('click', function(){
+    if (MODE === 'pre') {
+      var v = g.value(); msg.textContent = '';
+      if (v < 0) { msg.appendChild(error('Choose an option to continue.')); g.inputs[0].inp.focus(); return; }
+      picks[idx] = v; goNext(); return;
+    }
+    if (answered) { goNext(); return; }
+    var v2 = g.value(); msg.textContent = '';
+    if (v2 < 0) { msg.appendChild(error('Choose an option to check your answer.')); g.inputs[0].inp.focus(); return; }
+    picks[idx] = v2; answered = true; g.lock();
+    var ok = q.opts[v2].c, ci = q.opts.findIndex(function(o){ return o.c; });
+    g.inputs[ci].lab.classList.add('correct');
+    g.inputs[ci].lab.querySelector('.t').appendChild(h('span', {class:'badge ok', text:'✓ Correct answer'}));
+    if (!ok) {
+      g.inputs[v2].lab.classList.add('wrong');
+      g.inputs[v2].lab.querySelector('.t').appendChild(h('span', {class:'badge bad', text:'✗ Your answer'}));
+    }
+    fb.appendChild(h('div', {class:'box ' + (ok ? 'ok' : 'bad')}, [
+      h('h3', {text: ok ? 'Correct.' : 'Not quite.'}),
+      h('p', {text:q.why}),
+      h('p', {class:'src', text:'Covers: ' + q.src})
+    ]));
+    main.textContent = last ? 'See my results' : 'Next question';
+    notifyHeight();
+  });
+  if (MODE === 'pre' && idx > 0) btns.appendChild(h('button', {class:'btn secondary', type:'button', text:'Back', onclick:function(){
+    var v = g.value(); if (v > -1) picks[idx] = v; idx--; renderQ(); }}));
+  btns.appendChild(main);
+  kids.push(btns);
+  show(card(kids));
+}
+
+function renderResults(){
+  var n = Q.length, score = 0;
+  Q.forEach(function(q, i){ if (q.opts[picks[i]] && q.opts[picks[i]].c) score++; });
+  var kids = [head(MODE === 'pre' ? 'Pre-check: not graded' : 'Cumulative check')];
+  var list = h('ol', {class:'res'});
+  if (MODE === 'pre') {
+    kids.push(h('h1', {'data-focus':true, text:'Pre-check complete'}));
+    kids.push(h('p', {class:'score', text:score + ' of ' + n}));
+    kids.push(h('div', {class:'banner neutral', text:'This is only a starting point. Nothing here is graded, and the answers are not shown yet. Keep an eye out for these ideas as you work through the module.'}));
+    Q.forEach(function(q, i){
+      var ok = q.opts[picks[i]].c;
+      list.appendChild(h('li', null, [
+        h('div', null, [q.q]),
+        ok ? h('div', {class:'st ok', text:'✓ You already have this one.'})
+           : h('div', {class:'st look', text:'→ Watch for: ' + q.hint + '.'})
+      ]));
+    });
+    kids.push(list);
+    kids.push(h('p', {text:'Next: return to Canvas and continue with Module ' + D.module + '. Your cumulative check at the end of the module will bring these ideas back.'}));
+  } else {
+    var need = Math.ceil(n * D.passPct / 100), pass = score >= need;
+    kids.push(h('h1', {'data-focus':true, text:'Your result'}));
+    kids.push(h('p', {class:'score', text:score + ' of ' + n + ' (' + Math.round(score / n * 100) + '%)'}));
+    kids.push(h('div', {class:'banner ' + (pass ? 'ok' : 'bad'),
+      text: pass ? 'You passed. Passing is ' + D.passPct + '% (' + need + ' of ' + n + '), and you can retake the check any time.'
+                 : 'Not yet. Passing is ' + D.passPct + '% (' + need + ' of ' + n + '). Review the explanations below and retake the check as many times as you like.'}));
+    Q.forEach(function(q, i){
+      var ok = q.opts[picks[i]].c;
+      var ca = q.opts.filter(function(o){ return o.c; })[0].t;
+      var li = h('li', null, [h('div', null, [q.q]),
+        h('div', {class:'st ' + (ok ? 'ok' : 'bad'), text: ok ? '✓ Correct' : '✗ Not quite'})]);
+      if (!ok) li.appendChild(h('p', {class:'ans'}, [h('strong', {text:'Correct answer: '}), ca]));
+      li.appendChild(h('p', {class:'ans', text:q.why + ' (' + q.src + ')'}));
+      list.appendChild(li);
+    });
+    kids.push(list);
+    kids.push(h('div', {class:'btns'}, [h('button', {class:'btn', type:'button', text:'Retake the check', onclick:startQuiz})]));
+  }
+  show(card(kids));
+}
+
+/* ---------- entry ---------- */
+function renderCheckIntro(){
+  var upto = D.module === 1 ? 'Module 1' : 'Modules 1 to ' + D.module;
+  var need = Math.ceil(D.quiz.questions.length * D.passPct / 100);
+  show(card([head('Cumulative check'),
+    h('h1', {'data-focus':true, text:'Check your understanding'}),
+    h('p', {text:D.quiz.questions.length + ' questions on what you have learned so far (' + upto + '). The questions mix the new module with ideas from earlier ones, which is how knowledge sticks.'}),
+    h('p', {text:"You'll see feedback after each question. Passing is " + D.passPct + '% (' + need + ' of ' + D.quiz.questions.length + '). You can retake the check as many times as you like.'}),
+    h('div', {class:'btns'}, [h('button', {class:'btn', type:'button', text:'Start the check', onclick:startQuiz})])]));
+}
+if (D.page === 'start') renderHook(); else renderCheckIntro();
+})();
+</script>
+</body>
+</html>
